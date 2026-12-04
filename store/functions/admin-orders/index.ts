@@ -34,6 +34,11 @@ const trackLink = (carrier: string, num: string, url: string) => {
 };
 
 const EDITABLE = ["amazon_order_number", "tracking_carrier", "tracking_number", "tracking_url", "notes"];
+// Dates Raven copies from Amazon's author-copy order (YYYY-MM-DD, or blank to clear).
+const DATES = ["amazon_ordered_on", "eta_start", "eta_end"];
+const isDate = (v: unknown) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(Date.parse(v));
+const prettyDate = (v: string) => new Date(v + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+const etaText = (o: any) => o.eta_start && o.eta_end && o.eta_start !== o.eta_end ? `${prettyDate(o.eta_start)} to ${prettyDate(o.eta_end)}` : o.eta_end || o.eta_start ? prettyDate(o.eta_end || o.eta_start) : "";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors(req) });
@@ -61,7 +66,27 @@ Deno.serve(async (req) => {
     if (action === "update") {
       const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
       for (const k of EDITABLE) if (fields && k in fields) patch[k] = String(fields[k] ?? "").slice(0, 300) || null;
+      for (const k of DATES) if (fields && k in fields) {
+        const v = String(fields[k] ?? "").trim();
+        if (v && !isDate(v)) return json(req, { error: "Dates must be real calendar dates." }, 400);
+        patch[k] = v || null;
+      }
+      const s = (patch.eta_start ?? o.eta_start) as string | null, e = (patch.eta_end ?? o.eta_end) as string | null;
+      if (s && e && s > e) return json(req, { error: "The earliest arrival date is after the latest one." }, 400);
       if (patch.amazon_order_number && o.status === "paid") patch.status = "ordered";
+      // A hand-set status other than "new" is never overwritten by a save.
+      const out = await db("PATCH", `orders?id=eq.${o.id}`, patch, "return=representation");
+      return json(req, { order: out[0] });
+    }
+
+    // Raven sets the stage by hand: new, ordered on Amazon, on hold, shipped, completed, cancelled.
+    if (action === "status") {
+      const allowed = ["paid", "ordered", "on_hold", "shipped", "completed", "cancelled", "needs_review"];
+      const next = String((fields && fields.status) || "");
+      if (!allowed.includes(next)) return json(req, { error: "Pick a status from the list." }, 400);
+      const patch: Record<string, unknown> = { status: next, updated_at: new Date().toISOString() };
+      if (next === "shipped" && !o.shipped_at) patch.shipped_at = new Date().toISOString();
+      if (fields && typeof fields.notes === "string") patch.notes = fields.notes.slice(0, 300) || null;
       const out = await db("PATCH", `orders?id=eq.${o.id}`, patch, "return=representation");
       return json(req, { order: out[0] });
     }
@@ -73,9 +98,10 @@ Deno.serve(async (req) => {
 <p style="font-family:Arial,sans-serif;font-size:14px;line-height:1.6">Good news: order <strong>${escHtml(o.order_no)}</strong> has shipped.</p>
 ${orderTable(o)}
 <p style="font-family:Arial,sans-serif;font-size:14px;line-height:1.6">${o.tracking_carrier ? escHtml(o.tracking_carrier) + " tracking: " : "Tracking: "}<strong>${escHtml(o.tracking_number || "")}</strong></p>
+${etaText(o) ? `<p style="font-family:Arial,sans-serif;font-size:14px;line-height:1.6">Estimated arrival: <strong>${escHtml(etaText(o))}</strong></p>` : ""}
 ${link ? `<p><a href="${escHtml(link)}" style="display:inline-block;background:#0b0b0b;color:#c9a24a;padding:12px 22px;text-decoration:none;font-family:Arial,sans-serif;font-size:13px;letter-spacing:2px">TRACK YOUR PACKAGE</a></p>` : ""}`, support);
       const status = await sendEmail(o.id, "shipping_update", o.buyer_email, `Your Raven DeNoir order ${o.order_no} has shipped`, html, support || undefined);
-      const out = await db("PATCH", `orders?id=eq.${o.id}`, { status: o.refund_cents >= o.total_cents ? o.status : "shipped", shipped_at: new Date().toISOString(), updated_at: new Date().toISOString() }, "return=representation");
+      const out = await db("PATCH", `orders?id=eq.${o.id}`, { status: o.refund_cents >= o.total_cents || o.status === "completed" ? o.status : "shipped", shipped_at: new Date().toISOString(), updated_at: new Date().toISOString() }, "return=representation");
       return json(req, { order: out[0], email: status });
     }
 

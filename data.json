@@ -840,12 +840,13 @@
     "status": "preview",
     "shippingRate": "5.99",
     "shippingIncluded": false,
-    "shipMinDays": 7,
-    "shipMaxDays": 14,
-    "shippingWindow": "Ships in 7–14 business days",
+    "shippingWindow": "Arrives in about 4–7 weeks",
     "maxQuantity": 3,
     "supportEmail": "",
-    "shippingTerms": "Ships to U.S. addresses only. Each copy is printed for your order and usually ships within 7–14 business days. You'll get an email with tracking as soon as it ships.",
-    "refundTerms": "You can cancel for a full refund until your book ships. If it arrives damaged or misprinted, email within 30 days with a photo and you'll get a replacement or a full refund."
+    "shippingTerms": "Ships to U.S. addresses only. Each copy is printed for your order and usually arrives in about 4–7 weeks. You'll get an email with tracking as soon as it ships.",
+    "refundTerms": "You can cancel for a full refund until your book ships. If it arrives damaged or misprinted, email within 30 days with a photo and you'll get a replacement or a full refund.",
+    "shipMinWeeks": 4,
+    "shipMaxWeeks": 7,
+    "taxMode": "off"
   }
 }

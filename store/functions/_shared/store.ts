@@ -45,8 +45,9 @@ export type StoreSettings = {
   status: "off" | "preview" | "live";
   shippingRate: string;
   shippingIncluded: boolean;
-  shipMinDays: number;
-  shipMaxDays: number;
+  shipMinWeeks: number;
+  shipMaxWeeks: number;
+  stripeTax: boolean;
   shippingWindow: string;
   shippingTerms: string;
   refundTerms: string;
@@ -60,15 +61,18 @@ export function settingsFrom(data: any): StoreSettings {
     const n = parseInt(String(v ?? ""), 10);
     return Number.isFinite(n) && n >= lo && n <= hi ? n : d;
   };
-  const min = int(s.shipMinDays, 7, 1, 60);
-  const max = Math.max(min, int(s.shipMaxDays, 14, 1, 90));
+  // Author copies print and ship from Amazon in weeks, not days.
+  const min = int(s.shipMinWeeks, 4, 1, 12);
+  const max = Math.max(min, int(s.shipMaxWeeks, 7, 1, 16));
   return {
     status: s.status === "live" ? "live" : s.status === "off" ? "off" : "preview",
     shippingRate: String(s.shippingRate ?? ""),
     shippingIncluded: !!s.shippingIncluded,
-    shipMinDays: min,
-    shipMaxDays: max,
-    shippingWindow: String(s.shippingWindow || `Ships in ${min}–${max} business days`),
+    shipMinWeeks: min,
+    shipMaxWeeks: max,
+    shippingWindow: String(s.shippingWindow || `Arrives in about ${min}–${max} weeks`),
+    // Sales tax is calculated by Stripe Tax from the reader's shipping address, only where Raven is registered.
+    stripeTax: s.taxMode === "stripe",
     shippingTerms: String(s.shippingTerms || ""),
     refundTerms: String(s.refundTerms || ""),
     supportEmail: String(s.supportEmail || ""),

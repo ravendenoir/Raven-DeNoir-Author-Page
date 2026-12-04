@@ -33,6 +33,9 @@ Deno.serve(async (req) => {
     const terms = [st.shippingTerms, st.refundTerms].filter(Boolean).join(" ");
     const cover = abs(book.coverUrl || "");
 
+    // Sales tax: Stripe Tax works it out after the reader enters a shipping address, using Raven's registrations.
+    // Prices are tax-exclusive, so tax shows as its own line. Codes: txcd_35010000 Books, txcd_92010001 Shipping.
+
     const session = await stripe("POST", "checkout/sessions", {
       mode: "payment",
       submit_type: "pay",
@@ -42,7 +45,9 @@ Deno.serve(async (req) => {
         price_data: {
           currency: "usd",
           unit_amount: unit,
+          tax_behavior: "exclusive",
           product_data: {
+            tax_code: "txcd_35010000",
             name: `${book.title} (${fmtName})`,
             description: `By Raven DeNoir. ${st.shippingWindow}.`,
             ...(cover ? { images: [cover] } : {}),
@@ -50,13 +55,16 @@ Deno.serve(async (req) => {
           },
         },
       }],
+      ...(st.stripeTax ? { automatic_tax: { enabled: true } } : {}),
       shipping_address_collection: { allowed_countries: ["US"] },
       shipping_options: [{
         shipping_rate_data: {
           type: "fixed_amount",
           display_name: st.shippingIncluded ? "Shipping included" : "Standard U.S. shipping",
           fixed_amount: { amount: shipCents, currency: "usd" },
-          delivery_estimate: { minimum: { unit: "business_day", value: st.shipMinDays }, maximum: { unit: "business_day", value: st.shipMaxDays } },
+          tax_behavior: "exclusive",
+          tax_code: "txcd_92010001",
+          delivery_estimate: { minimum: { unit: "week", value: st.shipMinWeeks }, maximum: { unit: "week", value: st.shipMaxWeeks } },
         },
       }],
       custom_text: {
@@ -70,7 +78,7 @@ Deno.serve(async (req) => {
     });
     return json(req, { url: session.url });
   } catch (e) {
-    console.error(e);
+    console.error(e, (e as any)?.stripe);
     return json(req, { error: "Checkout couldn't start. Please try again in a moment." }, 500);
   }
 });
