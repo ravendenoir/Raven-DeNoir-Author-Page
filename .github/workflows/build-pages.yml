@@ -35,7 +35,7 @@ jobs:
             git fetch -q origin main
             git reset -q --hard origin/main
             node scripts/build-pages.mjs
-            git add -A books series blog sitemap.xml robots.txt
+            git add -A books series blog print sitemap.xml robots.txt
             if git diff --cached --quiet; then echo "No changes"; exit 0; fi
             git commit -q -m "Rebuild book, series and blog pages"
             git push origin HEAD:main && exit 0

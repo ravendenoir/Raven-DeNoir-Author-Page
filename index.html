@@ -269,6 +269,10 @@ img{display:block}
 .series-count{font-size:12px;color:var(--dim)}
 .series-start{font-size:12px;font-weight:700;color:var(--gold-l)}
 .band{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.print-band{max-width:1100px;margin:0 auto;padding:36px 24px;display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+.print-band-covers{display:flex;gap:10px}.print-band-covers img{width:74px;height:111px;object-fit:cover;border-radius:3px;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.print-band-text{flex:1;min-width:240px}.print-band-text p{color:var(--dim);font-size:14px;margin:4px 0 14px}
+.print-band-btn{display:inline-block;padding:11px 22px;border:1px solid var(--gold);border-radius:4px;color:var(--gold);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.print-band-btn:hover{background:var(--gold);color:#000}
 .about-sec{max-width:820px}
 .about-bio{font-size:15px;line-height:1.8;color:#ddd5c6}.about-bio p{margin-bottom:14px}
 .footer-nav{display:flex;gap:6px 18px;justify-content:center;flex-wrap:wrap;margin-bottom:10px;font-size:13px}
@@ -337,6 +341,8 @@ img{display:block}
     </div>
   </div>
 </section>
+
+<div id="print-section"></div>
 
 <div id="lm-section"></div>
 
@@ -516,10 +522,29 @@ function renderAuthorSites(items) {
   </div></div><div class="divider"></div>`;
 }
 
+
+// Buy Direct band: shows once direct print sales are live (or with ?preview=1 while in preview).
+async function renderPrintBand() {
+  try {
+    let preview = false;
+    try { const q = new URLSearchParams(location.search); if (q.get('preview') === '1') sessionStorage.setItem('rdPrintPreview', '1'); if (q.get('preview') === '0') sessionStorage.removeItem('rdPrintPreview'); preview = sessionStorage.getItem('rdPrintPreview') === '1'; } catch (e) {}
+    const r = await fetch('/print/index.json?v=' + Date.now());
+    if (!r.ok) return;
+    const p = await r.json();
+    if (!p.books || !p.books.length || !(p.status === 'live' || (p.status === 'preview' && preview))) return;
+    const covers = p.books.slice(0, 4).map(b => `<a href="${esc(b.printUrl)}"><img src="${esc(b.cover)}" alt="${esc(b.title)}" loading="lazy"></a>`).join('');
+    document.getElementById('print-section').innerHTML = `<div class="band"><div class="print-band">
+      <div class="print-band-covers">${covers}</div>
+      <div class="print-band-text"><h2 class="section-title">Buy Direct</h2>
+      <p>Paperbacks and hardcovers, ordered straight from me and shipped to your door. U.S. shipping.</p>
+      <a class="print-band-btn" href="/print/">Shop print editions &rarr;</a></div></div></div>`;
+  } catch (e) { /* the homepage never breaks over this */ }
+}
 async function init() {
   const data = await loadData();
   if (!data) return;
   renderProfile(data.profile || {}, data.ctaButtons || []);
+  renderPrintBand();
   renderSocials(Object.assign({}, data.socials || {}, data.latestNewsletter ? {newsletter: data.latestNewsletter} : {}));
   // Normalise any date format to YYYY-MM-DD for ISO datetime
   function toISODate(d) {

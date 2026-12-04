@@ -80,6 +80,18 @@ const seriesList = [...seriesMap.values()]
   .map((s) => ({ ...s, books: s.books.sort(readingOrder), url: `/series/${s.slug}/` }))
   .sort((a, b) => b.books.length - a.books.length || a.name.localeCompare(b.name));
 
+// ---------- direct print sales (prices live on each book's Full Catalog record) ----------
+// Same rule as the checkout server: a plain dollar amount from $1.00 to $500.00, else no option at all.
+const priceCents = (v) => { if (v === null || v === undefined) return null; const t = String(v).trim().replace(/^\$/, ''); if (!/^\d{1,3}(\.\d{1,2})?$/.test(t)) return null; const c = Math.round(parseFloat(t) * 100); return c >= 100 && c <= 50000 ? c : null; };
+const usd = (c) => '$' + (c / 100).toFixed(2);
+const PS = (() => { const s = data.printStore || {}; const int = (v, d, lo, hi) => { const n = parseInt(String(v ?? ''), 10); return Number.isFinite(n) && n >= lo && n <= hi ? n : d; }; const min = int(s.shipMinDays, 7, 1, 60); const max = Math.max(min, int(s.shipMaxDays, 14, 1, 90));
+  return { status: s.status === 'live' ? 'live' : s.status === 'off' ? 'off' : 'preview', shipCents: s.shippingIncluded ? 0 : priceCents(s.shippingRate), shippingIncluded: !!s.shippingIncluded, window: String(s.shippingWindow || `Ships in ${min}–${max} business days`), shippingTerms: String(s.shippingTerms || ''), refundTerms: String(s.refundTerms || ''), supportEmail: String(s.supportEmail || ''), api: String(s.checkoutApi || 'https://wrjgrnphbyegjgxlasdq.supabase.co/functions/v1/create-checkout') }; })();
+const printBooks = PS.status === 'off' ? [] : books.filter((b) => b.onSalesPage === true).map((b) => ({ b, pb: priceCents(b.pbPrice), hc: priceCents(b.hcPrice) })).filter((x) => x.pb || x.hc);
+const printIds = new Set(printBooks.map((x) => x.b.id));
+// In preview, Buy Direct stays hidden from the public; add ?preview=1 to any page to see it.
+const PREVIEW_JS = `<script>(function(){try{var q=new URLSearchParams(location.search);if(q.get('preview')==='1')sessionStorage.setItem('rdPrintPreview','1');if(q.get('preview')==='0')sessionStorage.removeItem('rdPrintPreview');if(sessionStorage.getItem('rdPrintPreview')==='1')document.querySelectorAll('[data-print-preview]').forEach(function(e){e.hidden=false});}catch(e){}})();</script>`;
+const printGate = PS.status === 'live' ? '' : ' hidden data-print-preview';
+
 // ---------- blog posts (written in Blog Desk, saved as content/posts/<slug>.json) ----------
 // A post goes live once its date arrives, so a future date schedules it (the daily build publishes it).
 const POSTS_DIR = path.join(ROOT, 'content/posts');
@@ -122,6 +134,27 @@ h2{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:28px;color:v
 .b-soon{color:var(--pink);background:rgba(233,30,140,.14)}.b-top{color:#080808;background:var(--gold)}.b-ku{color:var(--blue);background:rgba(0,180,230,.12)}
 .btn{display:inline-block;padding:12px 22px;border-radius:4px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 .btn-gold{background:var(--gold);color:#080808}.btn-gold:hover{background:var(--gold-l);color:#080808}
+.btn-line{border:1px solid var(--gold);color:var(--gold)}.btn-line:hover{background:var(--gold);color:#080808}
+.buy-row{display:flex;flex-wrap:wrap;gap:10px}
+.print-intro{max-width:760px;color:var(--dim);margin-bottom:8px}
+.print-ship{display:flex;flex-wrap:wrap;gap:8px 22px;margin:18px 0 34px;padding:14px 18px;border:1px solid var(--border2);border-radius:6px;background:var(--bg2);font-size:13px}
+.print-ship b{color:var(--gold)}
+.print-list{display:grid;gap:26px}
+.print-item{display:grid;grid-template-columns:170px 1fr;gap:26px;padding:24px;border:1px solid var(--border);border-radius:8px;background:var(--bg2);scroll-margin-top:80px}
+.print-item:target{border-color:var(--gold)}
+.print-item img{width:170px;height:auto;border-radius:4px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.print-item h2{font-size:30px;line-height:1.1;margin-bottom:4px}.print-item .meta{margin-bottom:12px}
+.print-desc{color:var(--dim);font-size:14px;margin-bottom:18px}.print-desc p+p{margin-top:8px}
+.fmts{display:flex;flex-wrap:wrap;gap:12px}
+.fmt{display:flex;flex-direction:column;gap:2px;min-width:170px;padding:12px 18px;border:1px solid var(--gold);border-radius:6px;background:transparent;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.fmt:hover,.fmt:focus-visible{background:rgba(201,165,53,.12)}.fmt:disabled{opacity:.6;cursor:wait}
+.fmt-name{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+.fmt-price{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600;line-height:1}
+.fmt-note{font-size:12px;color:var(--dim)}
+.print-err{margin-top:10px;color:#ff9a9a;font-size:13px}
+.terms{margin-top:46px;padding-top:26px;border-top:1px solid var(--border)}.terms h2{margin-bottom:12px}.terms h3{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin:16px 0 6px}.terms p{color:var(--dim);font-size:14px;max-width:760px}
+.preview-flag{display:inline-block;margin-bottom:14px;padding:6px 12px;border:1px dashed var(--pink);border-radius:4px;color:var(--pink);font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+@media(max-width:640px){.print-item{grid-template-columns:1fr}.print-item img{width:150px}}
 .btn-line{border:1px solid var(--border2)}
 .filters{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;padding:16px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;margin-bottom:14px}
 .filters label{display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);flex:1 1 200px}
@@ -227,6 +260,7 @@ ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j).repl
 </nav>
 </div></header>
 ${body}
+${PS.status === 'preview' && printBooks.length ? PREVIEW_JS : ''}
 <footer class="footer">
 <a class="brand" href="/">Raven DeNoir</a>
 <nav aria-label="Footer"><a href="/">Home</a><a href="/books/">All Books</a><a href="/blog/">Blog</a>${latestNewsletter ? `<a href="${esc(latestNewsletter)}">Latest Newsletter</a>` : ''}</nav>
@@ -346,7 +380,7 @@ ${b.description ? `<div class="synopsis">${paras(b.description)}</div>` : ''}
 ${s ? `<dt>Series</dt><dd><a href="${s.url}">${esc(s.name)}</a>${b.order ? ', Book ' + b.order : ''}</dd>` : '<dt>Series</dt><dd>Standalone</dd>'}
 ${b.date ? `<dt>${b.released ? 'Published' : 'Release date'}</dt><dd>${esc(fmtDate(b.date))}</dd>` : ''}
 </dl>
-${buy ? `<p><a class="btn btn-gold" href="${esc(buy)}" target="_blank" rel="noopener">${b.released ? 'Buy on Amazon' : 'Preorder on Amazon'}</a></p>` : ''}
+${buy || printIds.has(b.id) ? `<p class="buy-row">${buy ? `<a class="btn btn-gold" href="${esc(buy)}" target="_blank" rel="noopener">${b.released ? 'Buy on Amazon' : 'Preorder on Amazon'}</a>` : ''}${printIds.has(b.id) ? `<a class="btn btn-line" href="/print/#${esc(b.slug)}"${printGate}>Buy Direct: Print Edition</a>` : ''}</p>` : ''}
 ${s && (prev || next) ? `<p class="meta" style="display:flex;flex-wrap:wrap;gap:8px 24px">${prev ? `<a href="${prev.url}">← ${esc(prev.title)}</a>` : ''}${next ? `<a href="${next.url}">${esc(next.title)} →</a>` : ''}</p>` : ''}
 </div>
 </div>
@@ -363,6 +397,65 @@ ${s && (prev || next) ? `<p class="meta" style="display:flex;flex-wrap:wrap;gap:
       ...(b.description ? { description: snippet(b.description, 300) } : {}),
       ...(buy ? { sameAs: buy } : {}), ...series }]
   }));
+}
+
+// ---------- /print/ (permanent address for back matter and QR codes) ----------
+{
+  const shipLine = PS.shippingIncluded ? 'Shipping included in the price' : PS.shipCents !== null ? `Shipping: ${usd(PS.shipCents)} per order` : '';
+  const items = printBooks.map(({ b, pb, hc }) => {
+    const s = b.seriesSlug ? seriesList.find((x) => x.slug === b.seriesSlug) : null;
+    const btn = (fmt, cents) => `<button class="fmt" type="button" data-book="${esc(b.id)}" data-format="${fmt}"><span class="fmt-name">${fmt === 'paperback' ? 'Paperback' : 'Hardcover'}</span><span class="fmt-price">${usd(cents)}</span><span class="fmt-note">${PS.shippingIncluded ? 'Shipping included' : shipLine ? '+ shipping' : ''}</span></button>`;
+    return `<article class="print-item" id="${esc(b.slug)}">
+<a href="${b.url}"><img src="${esc(b.cover)}" alt="${esc(b.title)} by Raven DeNoir, book cover" loading="lazy" width="170" height="255"></a>
+<div>
+<h2><a href="${b.url}">${esc(b.title)}</a></h2>
+<p class="meta">${s ? `<a href="${s.url}">${esc(s.name)}</a>${b.order ? ', Book ' + b.order : ''}` : 'Standalone'}</p>
+${b.description ? `<div class="print-desc">${paras(snippet(b.description, 420))}</div>` : ''}
+<div class="fmts">${pb ? btn('paperback', pb) : ''}${hc ? btn('hardcover', hc) : ''}</div>
+<p class="print-err" role="alert" hidden></p>
+</div>
+</article>`;
+  }).join('\n');
+  const closed = `<p class="print-intro" style="margin-top:18px">Direct print orders are opening soon. In the meantime, every book is on <a href="${esc(socials.amazon || '/books/')}" style="color:var(--gold)">Amazon</a>.${newsletterUrl ? ` <a href="${esc(newsletterUrl)}" target="_blank" rel="noopener" style="color:var(--gold)">Join the newsletter</a> to hear the moment it opens.` : ''}</p>`;
+  const store = `${PS.status === 'preview' ? '<p class="preview-flag">Preview · test mode · not open to readers yet</p>' : ''}
+<div class="print-ship"><span><b>Ships to</b> U.S. addresses only</span>${shipLine ? `<span><b>${PS.shippingIncluded ? 'Shipping' : 'Shipping'}</b> ${PS.shippingIncluded ? 'included' : usd(PS.shipCents) + ' per order'}</span>` : ''}<span><b>Estimated</b> ${esc(PS.window)}</span><span><a href="#terms" style="color:var(--gold)">Shipping &amp; refund terms</a></span></div>
+<div class="print-list">${items}</div>
+<section class="terms" id="terms"><h2>Shipping &amp; Refunds</h2>
+<h3>Shipping</h3><p>${esc(PS.shippingTerms || 'Ships to U.S. addresses only. ' + PS.window + '. A tracking link is emailed when your book ships.')}</p>
+<h3>Refunds</h3><p>${esc(PS.refundTerms || 'Questions about an order? Reply to your receipt email.')}</p>
+${PS.supportEmail ? `<h3>Questions</h3><p>Email <a href="mailto:${esc(PS.supportEmail)}" style="color:var(--gold)">${esc(PS.supportEmail)}</a></p>` : ''}
+<h3>Payment</h3><p>Checkout is handled securely by Stripe. Your card details never touch this site.</p></section>
+<script>
+document.querySelectorAll('.fmt').forEach(function (btn) {
+  btn.addEventListener('click', async function () {
+    var card = btn.closest('.print-item'), err = card.querySelector('.print-err');
+    card.querySelectorAll('.fmt').forEach(function (x) { x.disabled = true; });
+    err.hidden = true;
+    try {
+      var r = await fetch(${JSON.stringify(PS.api)}, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ bookId: btn.dataset.book, format: btn.dataset.format }) });
+      var j = await r.json().catch(function () { return {}; });
+      if (r.ok && j.url) { location.href = j.url; return; }
+      err.textContent = j.error || 'Checkout couldn’t start. Please try again.';
+    } catch (e) { err.textContent = 'Checkout couldn’t start. Check your connection and try again.'; }
+    err.hidden = false;
+    card.querySelectorAll('.fmt').forEach(function (x) { x.disabled = false; });
+  });
+});
+</script>`;
+  const isOpen = PS.status === 'live' && printBooks.length;
+  const body = `<main class="wrap">
+<p class="crumbs"><a href="/">Home</a> / Print Editions</p>
+<h1>Buy Direct: Print Editions</h1>
+<p class="print-intro">Paperbacks and hardcovers, ordered straight from me and shipped to your door.</p>
+${isOpen ? store : PS.status === 'preview' && printBooks.length ? `<div hidden data-print-preview>${store}</div><div class="rd-closed">${closed}</div><script>if(!document.querySelector('[data-print-preview]').hidden)document.querySelector('.rd-closed').hidden=true;</script>` : closed}
+</main>`;
+  write('print/index.html', page({ title: 'Buy Direct: Print Editions | Raven DeNoir', description: 'Order Raven DeNoir paperbacks and hardcovers direct, shipped to U.S. addresses.', canonical: '/print/', current: '', body, noindex: !isOpen }));
+  write('print/thanks/index.html', page({ title: 'Thank you | Raven DeNoir', description: 'Your Raven DeNoir print order is confirmed.', canonical: '/print/thanks/', current: '', noindex: true, body: `<main class="wrap" style="max-width:760px">
+<h1>Thank you for your order</h1>
+<p class="print-intro">Your payment went through and your receipt is on its way to your email. ${esc(PS.window)}, and you'll get a tracking link as soon as your book ships.</p>
+<p style="margin-top:22px" class="buy-row"><a class="btn btn-gold" href="/books/">Browse more books</a><a class="btn btn-line" href="/print/">Back to print editions</a></p>
+</main>` }));
+  write('print/index.json', JSON.stringify({ status: PS.status, books: printBooks.map(({ b, pb, hc }) => ({ id: b.id, title: b.title, url: b.url, printUrl: '/print/#' + b.slug, cover: b.cover, paperback: pb, hardcover: hc })) }));
 }
 
 // ---------- /blog/ ----------
@@ -441,6 +534,7 @@ write('books/index.json', JSON.stringify({
 // ---------- sitemap.xml + robots.txt ----------
 const urls = ['/', '/books/', ...seriesList.map((s) => s.url), ...books.map((b) => b.url), ...(posts.length ? ['/blog/', ...Array.from({ length: Math.ceil(posts.length / 3) - 1 }, (_, i) => `/blog/page/${i + 2}/`), ...posts.map((p) => p.url)] : [])];
 if (fs.existsSync(path.join(ROOT, 'merch.html'))) urls.push('/merch.html');
+if (PS.status === 'live' && printBooks.length) urls.push('/print/');
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((u) => `  <url><loc>${SITE}${u}</loc></url>`).join('\n')}
