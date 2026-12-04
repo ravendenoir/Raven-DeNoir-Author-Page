@@ -584,7 +584,7 @@ q.addEventListener('input',run);s.addEventListener('change',run);
 [].forEach.call(document.querySelectorAll('.chip'),function(b){b.addEventListener('click',function(){f=b.dataset.f;[].forEach.call(document.querySelectorAll('.chip'),function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});run();});});
 var p=new URLSearchParams(location.search);if(p.get('series')){s.value=p.get('series');run();}})();
 </script>
-
+<script>(function(){try{var q=new URLSearchParams(location.search);if(q.get('preview')==='1')sessionStorage.setItem('rdPrintPreview','1');if(q.get('preview')==='0')sessionStorage.removeItem('rdPrintPreview');if(sessionStorage.getItem('rdPrintPreview')==='1')document.querySelectorAll('[data-print-preview]').forEach(function(e){e.hidden=false});}catch(e){}})();</script>
 <footer class="footer">
 <a class="brand" href="/">Raven DeNoir</a>
 <nav aria-label="Footer"><a href="/">Home</a><a href="/books/">All Books</a><a href="/blog/">Blog</a><a href="https://ravendenoir.com/2026-10-october-newsletter-web.html">Latest Newsletter</a></nav>
