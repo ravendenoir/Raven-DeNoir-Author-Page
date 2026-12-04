@@ -40,6 +40,7 @@ img{display:block}
 .nav-links{display:flex;gap:4px;flex:1}
 .nav-link{padding:6px 12px;border-radius:4px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);white-space:nowrap;transition:all .15s;cursor:pointer}
 .nav-link:hover{color:var(--text);background:var(--bg3)}
+[hidden]{display:none!important}
 .nav-socials{display:flex;gap:8px;flex-shrink:0;margin-left:auto}
 .nav-social{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:var(--bg3);border:1px solid var(--border);font-size:14px;transition:all .15s;color:var(--text);text-decoration:none}
 .nav-social:hover{border-color:var(--gold);background:rgba(201,165,53,.1)}
@@ -295,6 +296,7 @@ img{display:block}
   <a class="nav-brand" id="nav-brand" href="/">RAVEN DENOIR</a>
   <div class="nav-links">
     <a class="nav-link" href="/books/">Books</a>
+    <a class="nav-link" href="/print/" id="nav-shop" hidden>Shop</a>
     <a class="nav-link" href="#series">Series</a>
     <a class="nav-link" href="#coming-soon">Coming Soon</a>
     <a class="nav-link" href="/blog/">Blog</a>
@@ -395,7 +397,7 @@ img{display:block}
 
 <footer class="footer">
   <div class="footer-name">Raven DeNoir</div>
-  <nav class="footer-nav" aria-label="Footer"><a href="/books/">All Books</a><a href="#series">Series</a><a href="#coming-soon">Coming Soon</a><a href="/blog/">Blog</a><a href="#about">About</a></nav>
+  <nav class="footer-nav" aria-label="Footer"><a href="/books/">All Books</a><a href="/print/" id="foot-shop" hidden>Shop Print Editions</a><a href="#series">Series</a><a href="#coming-soon">Coming Soon</a><a href="/blog/">Blog</a><a href="#about">About</a></nav>
   <div class="footer-links" id="footer-links"></div>
   <div class="footer-copy">© <span id="yr"></span> Raven DeNoir. All rights reserved.</div>
 </footer>
@@ -532,6 +534,7 @@ async function renderPrintBand() {
     if (!r.ok) return;
     const p = await r.json();
     if (!p.books || !p.books.length || !(p.status === 'live' || (p.status === 'preview' && preview))) return;
+    ['nav-shop', 'foot-shop'].forEach(id => { const el = document.getElementById(id); if (el) el.hidden = false; });
     const covers = p.books.slice(0, 4).map(b => `<a href="${esc(b.printUrl)}"><img src="${esc(b.cover)}" alt="${esc(b.title)}" loading="lazy"></a>`).join('');
     document.getElementById('print-section').innerHTML = `<div class="band"><div class="print-band">
       <div class="print-band-covers">${covers}</div>

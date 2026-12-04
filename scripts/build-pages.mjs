@@ -255,6 +255,7 @@ ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j).repl
 <a class="nav-link" href="/">Home</a>
 <a class="nav-link" href="/books/"${current === 'books' ? ' aria-current="page"' : ''}>Books</a>
 <a class="nav-link" href="/books/#all-series"${current === 'series' ? ' aria-current="page"' : ''}>Series</a>
+${printBooks.length && PS.status !== 'off' ? `<a class="nav-link" href="/print/"${current === 'print' ? ' aria-current="page"' : ''}${printGate}>Shop</a>` : ''}
 <a class="nav-link" href="/blog/"${current === 'blog' ? ' aria-current="page"' : ''}>Blog</a>
 <a class="nav-link" href="/#reviews">Reviews</a>
 </nav>
@@ -263,7 +264,7 @@ ${body}
 ${PS.status === 'preview' && printBooks.length ? PREVIEW_JS : ''}
 <footer class="footer">
 <a class="brand" href="/">Raven DeNoir</a>
-<nav aria-label="Footer"><a href="/">Home</a><a href="/books/">All Books</a><a href="/blog/">Blog</a>${latestNewsletter ? `<a href="${esc(latestNewsletter)}">Latest Newsletter</a>` : ''}</nav>
+<nav aria-label="Footer"><a href="/">Home</a><a href="/books/">All Books</a>${printBooks.length && PS.status !== 'off' ? `<a href="/print/"${printGate}>Shop Print Editions</a>` : ''}<a href="/blog/">Blog</a>${latestNewsletter ? `<a href="${esc(latestNewsletter)}">Latest Newsletter</a>` : ''}</nav>
 <nav class="soc" aria-label="Social">${Object.keys(SOCIAL_LABELS).filter((k) => socials[k]).map((k) => `<a href="${esc(socials[k])}" target="_blank" rel="noopener">${SOCIAL_LABELS[k]}</a>`).join('')}</nav>
 <div class="copy">© ${new Date().getFullYear()} Raven DeNoir. All rights reserved.</div>
 </footer>
@@ -449,7 +450,7 @@ document.querySelectorAll('.fmt').forEach(function (btn) {
 <p class="print-intro">Paperbacks and hardcovers, ordered straight from me and shipped to your door.</p>
 ${isOpen ? store : PS.status === 'preview' && printBooks.length ? `<div hidden data-print-preview>${store}</div><div class="rd-closed">${closed}</div><script>if(!document.querySelector('[data-print-preview]').hidden)document.querySelector('.rd-closed').hidden=true;</script>` : closed}
 </main>`;
-  write('print/index.html', page({ title: 'Buy Direct: Print Editions | Raven DeNoir', description: 'Order Raven DeNoir paperbacks and hardcovers direct, shipped to U.S. addresses.', canonical: '/print/', current: '', body, noindex: !isOpen }));
+  write('print/index.html', page({ title: 'Buy Direct: Print Editions | Raven DeNoir', description: 'Order Raven DeNoir paperbacks and hardcovers direct, shipped to U.S. addresses.', canonical: '/print/', current: 'print', body, noindex: !isOpen }));
   write('print/thanks/index.html', page({ title: 'Thank you | Raven DeNoir', description: 'Your Raven DeNoir print order is confirmed.', canonical: '/print/thanks/', current: '', noindex: true, body: `<main class="wrap" style="max-width:760px">
 <h1>Thank you for your order</h1>
 <p class="print-intro">Your payment went through and your receipt is on its way to your email. ${esc(PS.window)}, and you'll get a tracking link as soon as your book ships.</p>
