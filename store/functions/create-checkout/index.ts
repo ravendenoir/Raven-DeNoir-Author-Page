@@ -9,7 +9,9 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors(req) });
   if (req.method !== "POST") return json(req, { error: "Method not allowed" }, 405);
   try {
-    const { bookId, format } = await req.json().catch(() => ({}));
+    const { bookId, format, returnPath } = await req.json().catch(() => ({}));
+    // Back-out from Stripe returns the reader to the book page they came from (only paths on this site).
+    const back = typeof returnPath === "string" && /^\/books\/[a-z0-9-]+\/?$/.test(returnPath) ? returnPath : "/books/";
     if (typeof bookId !== "string" || !(format in FORMATS)) return json(req, { error: "Choose a book and a format." }, 400);
 
     const data = await loadCatalog();
@@ -74,7 +76,7 @@ Deno.serve(async (req) => {
       metadata: { store: "raven-print", book_id: book.id, format, unit_cents: String(unit), shipping_cents: String(shipCents) },
       payment_intent_data: { description: `Raven DeNoir: ${book.title} (${fmtName})`, metadata: { store: "raven-print", book_id: book.id, format } },
       success_url: `${SITE}/print/thanks/?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${SITE}/print/`,
+      cancel_url: `${SITE}${back}`,
     });
     return json(req, { url: session.url });
   } catch (e) {
