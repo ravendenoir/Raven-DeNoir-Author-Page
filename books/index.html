@@ -407,7 +407,7 @@ button.btn{font:inherit;font-size:12px;font-weight:800;letter-spacing:.08em;text
 <h3><a href="/books/mine/">Mine</a></h3>
 <p class="meta">AMBW</p>
 <p class="meta">Published April 24, 2026</p>
-<div class="card-btns"><a class="cbtn cbtn-gold" href="https://www.amazon.com/Mine-Dangerous-Claim-Raven-DeNoir-ebook/dp/B0GHT1PDN8" target="_blank" rel="noopener">Buy eBook on Amazon</a><a class="cbtn cbtn-line" href="/books/mine/#print" hidden data-print-preview>Buy Direct: Print Edition</a></div>
+<div class="card-btns"><a class="cbtn cbtn-gold" href="https://www.amazon.com/Mine-Dangerous-Claim-Raven-DeNoir-ebook/dp/B0GHT1PDN8" target="_blank" rel="noopener">Buy eBook on Amazon</a><a class="cbtn cbtn-line" href="/books/mine/#print">Buy Direct: Print Edition</a></div>
 </article>
 <article class="card" data-title="black tie violence ambw" data-series="AMBW" data-soon="0" data-top="0" data-ku="0" data-date="2026-06-24">
 <a href="/books/black-tie-violence/"><img class="cover" src="https://m.media-amazon.com/images/I/71EDsmeenaL._SL1500_.jpg" alt="Black Tie Violence by Raven DeNoir, book cover" loading="lazy" width="300" height="450"></a>
@@ -647,7 +647,6 @@ q.addEventListener('input',run);s.addEventListener('change',run);
 [].forEach.call(document.querySelectorAll('.chip'),function(b){b.addEventListener('click',function(){f=b.dataset.f;[].forEach.call(document.querySelectorAll('.chip'),function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});run();});});
 var p=new URLSearchParams(location.search);if(p.get('series')){s.value=p.get('series');run();}})();
 </script>
-<script>(function(){try{var q=new URLSearchParams(location.search);if(q.get('preview')==='1')sessionStorage.setItem('rdPrintPreview','1');if(q.get('preview')==='0')sessionStorage.removeItem('rdPrintPreview');if(sessionStorage.getItem('rdPrintPreview')==='1')document.querySelectorAll('[data-print-preview]').forEach(function(e){e.hidden=false});}catch(e){}})();</script>
 <footer class="footer">
 <a class="brand" href="/">Raven DeNoir</a>
 <nav aria-label="Footer"><a href="/">Home</a><a href="/books/">All Books</a><a href="/blog/">Blog</a><a href="https://ravendenoir.com/2026-10-october-newsletter-web.html">Latest Newsletter</a></nav>
