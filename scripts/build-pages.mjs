@@ -90,6 +90,7 @@ const printBooks = PS.status === 'off' ? [] : books.filter((b) => b.onSalesPage 
 const printIds = new Set(printBooks.map((x) => x.b.id));
 // In preview, Buy Direct stays hidden from the public; add ?preview=1 to any page to see it.
 const PREVIEW_JS = `<script>(function(){try{var q=new URLSearchParams(location.search);if(q.get('preview')==='1')sessionStorage.setItem('rdPrintPreview','1');if(q.get('preview')==='0')sessionStorage.removeItem('rdPrintPreview');if(sessionStorage.getItem('rdPrintPreview')==='1')document.querySelectorAll('[data-print-preview]').forEach(function(e){e.hidden=false});}catch(e){}})();</script>`;
+const printLabel = (x) => x ? 'Buy ' + [x.pb && 'Paperback', x.hc && 'Hardcover'].filter(Boolean).join(' / ') : 'Buy Print Edition';
 const printGate = PS.status === 'live' ? '' : ' hidden data-print-preview';
 
 // ---------- blog posts (written in Blog Desk, saved as content/posts/<slug>.json) ----------
@@ -141,7 +142,7 @@ h2{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:28px;color:v
 .print-ship b{color:var(--gold)}
 .print-list{display:grid;gap:26px}
 .print-item{display:grid;grid-template-columns:170px 1fr;gap:26px;padding:24px;border:1px solid var(--border);border-radius:8px;background:var(--bg2);scroll-margin-top:80px}
-.print-item:target{border-color:var(--gold)}
+.print-item:target{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 10px 30px rgba(201,162,74,.18)}
 .print-item img{width:170px;height:auto;border-radius:4px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 .print-item h2{font-size:30px;line-height:1.1;margin-bottom:4px}.print-item .meta{margin-bottom:12px}
 .print-desc{color:var(--dim);font-size:14px;margin-bottom:18px}.print-desc p+p{margin-top:8px}
@@ -381,7 +382,7 @@ ${b.description ? `<div class="synopsis">${paras(b.description)}</div>` : ''}
 ${s ? `<dt>Series</dt><dd><a href="${s.url}">${esc(s.name)}</a>${b.order ? ', Book ' + b.order : ''}</dd>` : '<dt>Series</dt><dd>Standalone</dd>'}
 ${b.date ? `<dt>${b.released ? 'Published' : 'Release date'}</dt><dd>${esc(fmtDate(b.date))}</dd>` : ''}
 </dl>
-${buy || printIds.has(b.id) ? `<p class="buy-row">${buy ? `<a class="btn btn-gold" href="${esc(buy)}" target="_blank" rel="noopener">${b.released ? 'Buy on Amazon' : 'Preorder on Amazon'}</a>` : ''}${printIds.has(b.id) ? `<a class="btn btn-line" href="/print/#${esc(b.slug)}"${printGate}>Buy Direct: Print Edition</a>` : ''}</p>` : ''}
+${buy || printIds.has(b.id) ? `<p class="buy-row">${buy ? `<a class="btn btn-gold" href="${esc(buy)}" target="_blank" rel="noopener">${b.released ? 'Buy eBook on Amazon' : 'Preorder eBook on Amazon'}</a>` : ''}${printIds.has(b.id) ? `<a class="btn btn-line" href="/print/#${esc(b.slug)}"${printGate}>${printLabel(printBooks.find((x) => x.b.id === b.id))}</a>` : ''}</p>` : ''}
 ${s && (prev || next) ? `<p class="meta" style="display:flex;flex-wrap:wrap;gap:8px 24px">${prev ? `<a href="${prev.url}">← ${esc(prev.title)}</a>` : ''}${next ? `<a href="${next.url}">${esc(next.title)} →</a>` : ''}</p>` : ''}
 </div>
 </div>
@@ -502,7 +503,7 @@ for (const p of posts) {
 ${p.cover ? `<img class="post-cover" src="${esc(p.cover)}" alt="${esc(p.coverAlt || p.title)}">` : ''}
 <div class="post-body">${md(dropTitle(p.body, p.title))}</div>
 </article>
-${book ? `<aside class="post-book"><a href="${book.url}"><img src="${esc(book.cover)}" alt="${esc(book.title)} by Raven DeNoir, book cover" width="300" height="450"></a><div><p class="label">The Book</p><h2><a href="${book.url}">${esc(book.title)}</a></h2><p class="meta">${esc(metaLine(book))} · ${book.released ? 'Available now' : 'Coming ' + esc(fmtDate(book.date))}</p>${buy ? `<a class="btn btn-gold" href="${esc(buy)}" target="_blank" rel="noopener">${book.released ? 'Read on Amazon' : 'Preorder on Amazon'}</a>` : ''}</div></aside>` : ''}
+${book ? `<aside class="post-book"><a href="${book.url}"><img src="${esc(book.cover)}" alt="${esc(book.title)} by Raven DeNoir, book cover" width="300" height="450"></a><div><p class="label">The Book</p><h2><a href="${book.url}">${esc(book.title)}</a></h2><p class="meta">${esc(metaLine(book))} · ${book.released ? 'Available now' : 'Coming ' + esc(fmtDate(book.date))}</p>${buy ? `<a class="btn btn-gold" href="${esc(buy)}" target="_blank" rel="noopener">${book.released ? 'Buy eBook on Amazon' : 'Preorder eBook on Amazon'}</a>` : ''}</div></aside>` : ''}
 ${newsletterUrl ? `<p class="post-news">Want the next one in your inbox? <a href="${esc(newsletterUrl)}" target="_blank" rel="noopener">Join the newsletter →</a></p>` : ''}
 ${more.length ? `<section class="post-more"><h2>More from the Blog</h2><div class="post-list">${more.map(postCard).join('')}</div></section>` : ''}
 </main>`
