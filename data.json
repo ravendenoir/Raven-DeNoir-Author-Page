@@ -839,7 +839,7 @@
   "printStore": {
     "status": "preview",
     "shippingRate": "5.99",
-    "shippingIncluded": false,
+    "shippingIncluded": true,
     "shippingWindow": "Arrives in about 4–7 weeks",
     "maxQuantity": 3,
     "supportEmail": "",
