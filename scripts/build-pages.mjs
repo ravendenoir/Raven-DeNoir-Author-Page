@@ -101,6 +101,7 @@ ${PS.status === 'preview' ? '<p class="preview-flag">Preview · test mode · not
 <details><summary>Shipping &amp; refund terms</summary><p>${esc(PS.shippingTerms || 'Ships to U.S. addresses only. ' + PS.window + '. A tracking link is emailed when your book ships.')}</p><p>${esc(PS.refundTerms || 'Questions about an order? Reply to your receipt email.')}</p>${PS.supportEmail ? `<p>Questions: <a href="mailto:${esc(PS.supportEmail)}" style="color:var(--gold)">${esc(PS.supportEmail)}</a></p>` : ''}<p>Checkout is handled securely by Stripe. Your card details never touch this site.</p></details>
 </div>
 <script>(function(){var t=document.querySelector('[data-print-toggle]'),p=document.getElementById('print-panel');if(!t||!p)return;
+window.addEventListener('load',function(){if(location.hash==='#print'&&!t.hidden){p.hidden=false;t.setAttribute('aria-expanded','true');p.scrollIntoView({block:'center'});}});
 t.addEventListener('click',function(){p.hidden=!p.hidden;t.setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden)p.scrollIntoView({behavior:'smooth',block:'nearest'});});
 p.querySelectorAll('.fmt').forEach(function(btn){btn.addEventListener('click',async function(){var err=p.querySelector('.print-err');p.querySelectorAll('.fmt').forEach(function(x){x.disabled=true});err.hidden=true;
 try{var r=await fetch(${JSON.stringify(PS.api)},{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({bookId:btn.dataset.book,format:btn.dataset.format,returnPath:location.pathname})});var j=await r.json().catch(function(){return{}});if(r.ok&&j.url){location.href=j.url;return}err.textContent=j.error||'Checkout couldn’t start. Please try again.';}catch(e){err.textContent='Checkout couldn’t start. Check your connection and try again.';}
@@ -142,6 +143,10 @@ h2{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:28px;color:v
 .lede{max-width:720px;color:#ddd5c6;margin-bottom:28px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:28px 20px}
 .card{display:flex;flex-direction:column;gap:7px}
+.card-btns{margin-top:auto;padding-top:6px;display:flex;flex-direction:column;gap:6px}
+.cbtn{display:block;text-align:center;padding:8px 6px;border-radius:4px;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;line-height:1.3}
+.cbtn-gold{background:var(--gold);color:#080808}.cbtn-gold:hover{background:var(--gold-l);color:#080808}
+.cbtn-line{border:1px solid var(--gold);color:var(--gold)}.cbtn-line:hover{background:var(--gold);color:#080808}
 .cover{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:4px;border:1px solid var(--border);background:var(--bg3)}
 .card h3{font-size:14px;font-weight:700;line-height:1.3}
 .meta{font-size:12px;color:var(--dim)}
@@ -307,7 +312,15 @@ const card = (b) => `<article class="card" data-title="${esc((b.title + ' ' + b.
 <h3><a href="${b.url}">${esc(b.title)}</a></h3>
 <p class="meta">${esc(metaLine(b))}</p>
 <p class="meta">${b.date ? (b.released ? 'Published ' : 'Releases ') + esc(fmtDate(b.date)) : ''}</p>
+${cardButtons(b)}
 </article>`;
+// Under each cover: Amazon eBook always (when linked); print only when Reveal Print Edition is checked and priced.
+function cardButtons(b) {
+  const buy = amazonHref(b.amazonUrl);
+  const pr = printIds.has(b.id);
+  if (!buy && !pr) return '';
+  return `<div class="card-btns">${buy ? `<a class="cbtn cbtn-gold" href="${esc(buy)}" target="_blank" rel="noopener">${b.released ? 'Buy eBook on Amazon' : 'Preorder eBook on Amazon'}</a>` : ''}${pr ? `<a class="cbtn cbtn-line" href="${b.url}#print"${printGate}>Buy Direct: Print Edition</a>` : ''}</div>`;
+}
 
 // ---------- /books/ ----------
 const standalones = books.filter((b) => !b.seriesSlug).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
