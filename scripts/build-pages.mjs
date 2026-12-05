@@ -94,7 +94,7 @@ const PREVIEW_JS = `<script>(function(){try{var q=new URLSearchParams(location.s
 const printPanel = ({ b, pb, hc }) => {
   const fmt = (f, c) => `<button class="fmt" type="button" data-book="${esc(b.id)}" data-format="${f}"><span class="fmt-name">${f === 'paperback' ? 'Paperback' : 'Hardcover'}</span><span class="fmt-price">${usd(c)}</span><span class="fmt-note">${PS.shippingIncluded ? 'Shipping included' : PS.shipCents !== null ? '+ ' + usd(PS.shipCents) + ' shipping' : ''}</span></button>`;
   return `<div class="print-panel" id="print-panel" hidden>
-${PS.status === 'preview' ? '<p class="preview-flag">Preview · test mode · not open to readers yet</p>' : ''}<h2>Print Edition</h2>
+${PS.status === 'preview' ? '<p class="preview-flag">Test mode · no real charges yet</p>' : ''}<h2>Print Edition</h2>
 <div class="fmts">${pb ? fmt('paperback', pb) : ''}${hc ? fmt('hardcover', hc) : ''}</div>
 <p class="print-err" role="alert" hidden></p>
 <div class="print-info"><span><b>Ships to</b> U.S. addresses only</span><span><b>Shipping</b> ${PS.shippingIncluded ? 'included' : PS.shipCents !== null ? usd(PS.shipCents) + ' per order' : ''}</span><span><b>Estimated</b> ${esc(PS.window)}</span>${PS.stripeTax ? '<span><b>Sales tax</b> added at checkout where required</span>' : ''}</div>
@@ -107,7 +107,8 @@ p.querySelectorAll('.fmt').forEach(function(btn){btn.addEventListener('click',as
 try{var r=await fetch(${JSON.stringify(PS.api)},{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({bookId:btn.dataset.book,format:btn.dataset.format,returnPath:location.pathname})});var j=await r.json().catch(function(){return{}});if(r.ok&&j.url){location.href=j.url;return}err.textContent=j.error||'Checkout couldn’t start. Please try again.';}catch(e){err.textContent='Checkout couldn’t start. Check your connection and try again.';}
 err.hidden=false;p.querySelectorAll('.fmt').forEach(function(x){x.disabled=false});});});})();</script>`;
 };
-const printGate = PS.status === 'live' ? '' : ' hidden data-print-preview';
+// The Reveal Print Edition checkbox alone decides who sees the button. Store status only decides test vs real checkout.
+const printGate = '';
 
 // ---------- blog posts (written in Blog Desk, saved as content/posts/<slug>.json) ----------
 // A post goes live once its date arrives, so a future date schedules it (the daily build publishes it).
@@ -287,7 +288,6 @@ ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j).repl
 </nav>
 </div></header>
 ${body}
-${PS.status === 'preview' && printBooks.length ? PREVIEW_JS : ''}
 <footer class="footer">
 <a class="brand" href="/">Raven DeNoir</a>
 <nav aria-label="Footer"><a href="/">Home</a><a href="/books/">All Books</a><a href="/blog/">Blog</a>${latestNewsletter ? `<a href="${esc(latestNewsletter)}">Latest Newsletter</a>` : ''}</nav>
