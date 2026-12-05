@@ -64,6 +64,12 @@ h2{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:28px;color:v
 .fmt-price{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600;line-height:1}
 .fmt-note{font-size:12px;color:var(--dim)}
 .print-err{margin-top:10px;color:#ff9a9a;font-size:13px}
+[data-print-toggle].btn-line{border-color:var(--gold)}[data-print-toggle][aria-expanded=true]{background:var(--gold);color:#080808}
+button.btn{font:inherit;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:transparent;cursor:pointer}
+.print-panel{margin:4px 0 26px;padding:20px 22px;border:1px solid var(--gold);border-radius:8px;background:var(--bg2)}
+.print-panel h2{font-size:22px;margin-bottom:12px}
+.print-info{display:flex;flex-wrap:wrap;gap:6px 20px;margin:14px 0 4px;font-size:13px;color:var(--dim)}.print-info b{color:var(--gold)}
+.print-panel details{margin-top:10px;font-size:13px;color:var(--dim)}.print-panel summary{cursor:pointer;color:var(--gold)}.print-panel details p{margin-top:8px}
 .terms{margin-top:46px;padding-top:26px;border-top:1px solid var(--border)}.terms h2{margin-bottom:12px}.terms h3{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin:16px 0 6px}.terms p{color:var(--dim);font-size:14px;max-width:760px}
 .preview-flag{display:inline-block;margin-bottom:14px;padding:6px 12px;border:1px dashed var(--pink);border-radius:4px;color:var(--pink);font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
 @media(max-width:640px){.print-item{grid-template-columns:1fr}.print-item img{width:150px}}
@@ -139,7 +145,6 @@ h2{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:28px;color:v
 <a class="nav-link" href="/">Home</a>
 <a class="nav-link" href="/books/" aria-current="page">Books</a>
 <a class="nav-link" href="/books/#all-series">Series</a>
-<a class="nav-link" href="/print/" hidden data-print-preview>Shop</a>
 <a class="nav-link" href="/blog/">Blog</a>
 <a class="nav-link" href="/#reviews">Reviews</a>
 </nav>
@@ -157,7 +162,18 @@ h2{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:28px;color:v
 <dt>Series</dt><dd><a href="/series/ambw/">AMBW</a></dd>
 <dt>Published</dt><dd>April 24, 2026</dd>
 </dl>
-<p class="buy-row"><a class="btn btn-gold" href="https://www.amazon.com/Mine-Dangerous-Claim-Raven-DeNoir-ebook/dp/B0GHT1PDN8" target="_blank" rel="noopener">Buy eBook on Amazon</a><a class="btn btn-line" href="/print/#mine" hidden data-print-preview>Buy Paperback</a></p>
+<p class="buy-row"><a class="btn btn-gold" href="https://www.amazon.com/Mine-Dangerous-Claim-Raven-DeNoir-ebook/dp/B0GHT1PDN8" target="_blank" rel="noopener">Buy eBook on Amazon</a><button class="btn btn-line" type="button" data-print-toggle aria-expanded="false" aria-controls="print-panel" hidden data-print-preview>Buy Direct: Print Edition</button></p><div class="print-panel" id="print-panel" hidden>
+<p class="preview-flag">Preview · test mode · not open to readers yet</p><h2>Print Edition</h2>
+<div class="fmts"><button class="fmt" type="button" data-book="b-manual-1769202795651" data-format="paperback"><span class="fmt-name">Paperback</span><span class="fmt-price">$16.99</span><span class="fmt-note">Shipping included</span></button></div>
+<p class="print-err" role="alert" hidden></p>
+<div class="print-info"><span><b>Ships to</b> U.S. addresses only</span><span><b>Shipping</b> included</span><span><b>Estimated</b> Arrives in about 4–7 weeks</span></div>
+<details><summary>Shipping &amp; refund terms</summary><p>Ships to U.S. addresses only. Each copy is printed for your order and usually arrives in about 4–7 weeks. You'll get an email with tracking as soon as it ships.</p><p>You can cancel for a full refund until your book ships. If it arrives damaged or misprinted, email within 30 days with a photo and you'll get a replacement or a full refund.</p><p>Checkout is handled securely by Stripe. Your card details never touch this site.</p></details>
+</div>
+<script>(function(){var t=document.querySelector('[data-print-toggle]'),p=document.getElementById('print-panel');if(!t||!p)return;
+t.addEventListener('click',function(){p.hidden=!p.hidden;t.setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden)p.scrollIntoView({behavior:'smooth',block:'nearest'});});
+p.querySelectorAll('.fmt').forEach(function(btn){btn.addEventListener('click',async function(){var err=p.querySelector('.print-err');p.querySelectorAll('.fmt').forEach(function(x){x.disabled=true});err.hidden=true;
+try{var r=await fetch("https://wrjgrnphbyegjgxlasdq.supabase.co/functions/v1/create-checkout",{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({bookId:btn.dataset.book,format:btn.dataset.format,returnPath:location.pathname})});var j=await r.json().catch(function(){return{}});if(r.ok&&j.url){location.href=j.url;return}err.textContent=j.error||'Checkout couldn’t start. Please try again.';}catch(e){err.textContent='Checkout couldn’t start. Check your connection and try again.';}
+err.hidden=false;p.querySelectorAll('.fmt').forEach(function(x){x.disabled=false});});});})();</script>
 <p class="meta" style="display:flex;flex-wrap:wrap;gap:8px 24px"><a href="/books/the-apology-wife/">← The Apology Wife</a><a href="/books/black-tie-violence/">Black Tie Violence →</a></p>
 </div>
 </div>
@@ -165,7 +181,7 @@ h2{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:28px;color:v
 <script>(function(){try{var q=new URLSearchParams(location.search);if(q.get('preview')==='1')sessionStorage.setItem('rdPrintPreview','1');if(q.get('preview')==='0')sessionStorage.removeItem('rdPrintPreview');if(sessionStorage.getItem('rdPrintPreview')==='1')document.querySelectorAll('[data-print-preview]').forEach(function(e){e.hidden=false});}catch(e){}})();</script>
 <footer class="footer">
 <a class="brand" href="/">Raven DeNoir</a>
-<nav aria-label="Footer"><a href="/">Home</a><a href="/books/">All Books</a><a href="/print/" hidden data-print-preview>Shop Print Editions</a><a href="/blog/">Blog</a><a href="https://ravendenoir.com/2026-10-october-newsletter-web.html">Latest Newsletter</a></nav>
+<nav aria-label="Footer"><a href="/">Home</a><a href="/books/">All Books</a><a href="/blog/">Blog</a><a href="https://ravendenoir.com/2026-10-october-newsletter-web.html">Latest Newsletter</a></nav>
 <nav class="soc" aria-label="Social"><a href="https://www.amazon.com/author/raven.denoir" target="_blank" rel="noopener">Amazon</a><a href="https://www.patreon.com/c/RavenDeNoir" target="_blank" rel="noopener">Patreon</a><a href="https://www.tiktok.com/@ravendenoir" target="_blank" rel="noopener">TikTok</a><a href="https://www.instagram.com/ravendenoir" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/raven.denoir.author" target="_blank" rel="noopener">Facebook</a><a href="https://discord.gg/GNAFqznw" target="_blank" rel="noopener">Discord</a></nav>
 <div class="copy">© 2026 Raven DeNoir. All rights reserved.</div>
 </footer>

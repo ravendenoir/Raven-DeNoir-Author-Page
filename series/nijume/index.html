@@ -64,6 +64,12 @@ h2{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:28px;color:v
 .fmt-price{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600;line-height:1}
 .fmt-note{font-size:12px;color:var(--dim)}
 .print-err{margin-top:10px;color:#ff9a9a;font-size:13px}
+[data-print-toggle].btn-line{border-color:var(--gold)}[data-print-toggle][aria-expanded=true]{background:var(--gold);color:#080808}
+button.btn{font:inherit;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:transparent;cursor:pointer}
+.print-panel{margin:4px 0 26px;padding:20px 22px;border:1px solid var(--gold);border-radius:8px;background:var(--bg2)}
+.print-panel h2{font-size:22px;margin-bottom:12px}
+.print-info{display:flex;flex-wrap:wrap;gap:6px 20px;margin:14px 0 4px;font-size:13px;color:var(--dim)}.print-info b{color:var(--gold)}
+.print-panel details{margin-top:10px;font-size:13px;color:var(--dim)}.print-panel summary{cursor:pointer;color:var(--gold)}.print-panel details p{margin-top:8px}
 .terms{margin-top:46px;padding-top:26px;border-top:1px solid var(--border)}.terms h2{margin-bottom:12px}.terms h3{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin:16px 0 6px}.terms p{color:var(--dim);font-size:14px;max-width:760px}
 .preview-flag{display:inline-block;margin-bottom:14px;padding:6px 12px;border:1px dashed var(--pink);border-radius:4px;color:var(--pink);font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
 @media(max-width:640px){.print-item{grid-template-columns:1fr}.print-item img{width:150px}}
@@ -139,7 +145,6 @@ h2{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:28px;color:v
 <a class="nav-link" href="/">Home</a>
 <a class="nav-link" href="/books/">Books</a>
 <a class="nav-link" href="/books/#all-series" aria-current="page">Series</a>
-<a class="nav-link" href="/print/" hidden data-print-preview>Shop</a>
 <a class="nav-link" href="/blog/">Blog</a>
 <a class="nav-link" href="/#reviews">Reviews</a>
 </nav>
@@ -157,7 +162,7 @@ h2{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:28px;color:v
 <script>(function(){try{var q=new URLSearchParams(location.search);if(q.get('preview')==='1')sessionStorage.setItem('rdPrintPreview','1');if(q.get('preview')==='0')sessionStorage.removeItem('rdPrintPreview');if(sessionStorage.getItem('rdPrintPreview')==='1')document.querySelectorAll('[data-print-preview]').forEach(function(e){e.hidden=false});}catch(e){}})();</script>
 <footer class="footer">
 <a class="brand" href="/">Raven DeNoir</a>
-<nav aria-label="Footer"><a href="/">Home</a><a href="/books/">All Books</a><a href="/print/" hidden data-print-preview>Shop Print Editions</a><a href="/blog/">Blog</a><a href="https://ravendenoir.com/2026-10-october-newsletter-web.html">Latest Newsletter</a></nav>
+<nav aria-label="Footer"><a href="/">Home</a><a href="/books/">All Books</a><a href="/blog/">Blog</a><a href="https://ravendenoir.com/2026-10-october-newsletter-web.html">Latest Newsletter</a></nav>
 <nav class="soc" aria-label="Social"><a href="https://www.amazon.com/author/raven.denoir" target="_blank" rel="noopener">Amazon</a><a href="https://www.patreon.com/c/RavenDeNoir" target="_blank" rel="noopener">Patreon</a><a href="https://www.tiktok.com/@ravendenoir" target="_blank" rel="noopener">TikTok</a><a href="https://www.instagram.com/ravendenoir" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/raven.denoir.author" target="_blank" rel="noopener">Facebook</a><a href="https://discord.gg/GNAFqznw" target="_blank" rel="noopener">Discord</a></nav>
 <div class="copy">© 2026 Raven DeNoir. All rights reserved.</div>
 </footer>
