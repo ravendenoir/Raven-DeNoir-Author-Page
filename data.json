@@ -237,8 +237,8 @@
       "coverUrl": "https://images-na.ssl-images-amazon.com/images/P/B0GHT1PDN8.01._SCLZZZZZZZ_.jpg",
       "isTopSeller": false,
       "isKuFave": false,
-      "pbPrice": "16.99",
-      "hcPrice": "",
+      "pbPrice": "19.99",
+      "hcPrice": "25.99",
       "onSalesPage": true
     },
     {
@@ -838,15 +838,15 @@
   "latestNewsletter": "https://ravendenoir.com/2026-10-october-newsletter-web.html",
   "printStore": {
     "status": "preview",
-    "shippingRate": "5.99",
-    "shippingIncluded": true,
-    "shippingWindow": "Arrives in about 4–7 weeks",
-    "maxQuantity": 3,
-    "supportEmail": "",
-    "shippingTerms": "Ships to U.S. addresses only. Each copy is printed for your order and usually arrives in about 4–7 weeks. You'll get an email with tracking as soon as it ships.",
-    "refundTerms": "You can cancel for a full refund until your book ships. If it arrives damaged or misprinted, email within 30 days with a photo and you'll get a replacement or a full refund.",
+    "shippingRate": "",
+    "shippingIncluded": false,
     "shipMinWeeks": 4,
     "shipMaxWeeks": 7,
-    "taxMode": "off"
+    "shippingWindow": "",
+    "taxMode": "off",
+    "shippingTerms": "",
+    "refundTerms": "",
+    "supportEmail": "",
+    "maxQuantity": 3
   }
 }
